@@ -39,9 +39,12 @@ function drawNewScene(ctx, id, u, scale, squash = 1) {
   const hop = id === "done" && !calm ? [0, 2, 3, 1][f] : 0;
   const working = ["coding", "write_file", "edit_file", "run_bash", "building"].includes(id);
   const y = 11 - hop;
+  // 需要碰道具的动作整体靠近，手保持原本的小尖角
+  const ox = { coding: 5, read_file: 5, debugging: 5, run_bash: 6, grep_search: 6,
+    write_file: 7, edit_file: 7, create_file: 7 }[id] || 4;
 
-  drawShadow(ctx, 9.5, 19, 8, scale);
-  drawAimoBody(ctx, 4, y, scale, {
+  drawShadow(ctx, ox + 5.5, 19, 8, scale);
+  drawAimoBody(ctx, ox, y, scale, {
     eyeMode: eyes || "normal",
     eyeDx: ["idle", "pet", "sleep", "done", "error"].includes(id) ? 0 : 1,
     blink: id === "idle" && f === 3,
@@ -50,29 +53,28 @@ function drawNewScene(ctx, id, u, scale, squash = 1) {
     rightArmDy: id === "done" ? -2 : working ? 1 - beat : 0,
     squashY: calm ? 1 : squash
   });
-  const hand = (x, hy) => { R(14, hy, x - 14, 1, getBodyColor()); R(x, hy, 2, 2, getBodyColor()); };
   const lines = (x, ly, n, c = "k") => { for (let i = 0; i < n; i++) R(x, ly + i * 2, i % 2 ? 4 : 5, 1, c); };
 
   switch (id) {
     case "coding":
-      S("laptop", 16, 11); hand(17 + beat * 2, 15 + beat);
+      S("laptop", 16, 11);
       R(17, 4 + beat, 5, 1, "G"); R(19, 6 + beat, 6, 1, "b"); R(17, 8 + beat, 3, 1, "y"); break;
     case "thinking":
       R(16, 10, 1, 1, "w"); R(18, 8, 2, 2, "w"); S(f < 3 ? "q" : "bulb", 21, 2); break;
     case "done": S("check", 18, 5); [[2, 6], [16, 3], [27, 14], [6, 2]].forEach(([a, b], i) => R(a, b + f, 1, 1, "ybpG"[i])); break;
-    case "read_file": S("book", 16, 12); hand(15, 16); R(17 + (f % 2) * 6, 13 + Math.floor(f / 2) * 2, 3, 1, "b"); break;
+    case "read_file": S("book", 16, 12); R(17 + (f % 2) * 6, 13 + Math.floor(f / 2) * 2, 3, 1, "b"); break;
     case "write_file":
-      S("paper", 18, 9); lines(19, 11, f + 1); S("pencil", 20 + beat * 2, 7 + f * 2); hand(16, 15); break;
+      S("paper", 18, 9); lines(19, 11, f + 1); S("pencil", 20 + beat * 2, 7 + f * 2); break;
     case "edit_file":
-      S("paper", 18, 9); lines(19, 11, 3); R(19, 13, 6, 1, f < 2 ? "r" : "G"); S("pencil", 23 + beat, 9); hand(16, 15); break;
+      S("paper", 18, 9); lines(19, 11, 3); R(19, 13, 6, 1, f < 2 ? "r" : "G"); S("pencil", 23 + beat, 9); break;
     case "create_file":
-      S("paper", 18, 10); if (f > 0) S("plus", 19, 12); S("plus", 24, 2 + beat); hand(16, 16); break;
+      S("paper", 18, 10); if (f > 0) S("plus", 19, 12); S("plus", 24, 2 + beat); break;
     case "delete_file":
       S("bin", 20, 12); S("ball", ...[[15, 11], [18, 6], [22, 7], [22, 11]][f]); break;
-    case "run_bash": S("term", 17, 10); if (beat) R(22, 14, 3, 1, "w"); hand(15, 16); break;
+    case "run_bash": S("term", 17, 10); if (beat) R(22, 14, 3, 1, "w"); break;
     case "grep_search": {
       S("paper", 20, 9); lines(21, 11, 4);
-      const ly = 8 + [0, 3, 5, 3][f]; S("lens", 18 + beat * 3, ly); hand(16, 15); break;
+      const ly = 8 + [0, 3, 5, 3][f]; S("lens", 18 + beat * 3, ly); break;
     }
     case "web_search":
       S("globe", 18, 5); R([17, 22, 28, 22][f], [9, 3, 9, 15][f], 2, 2, "y"); break;
@@ -85,7 +87,7 @@ function drawNewScene(ctx, id, u, scale, squash = 1) {
       S("paper", 19, 9);
       for (let i = 0; i < 3; i++) { R(20, 11 + i * 2, 1, 1, i < f ? "G" : "g"); R(22, 11 + i * 2, 4, 1, "k"); }
       if (f === 3) S("check", 19, 1); break;
-    case "debugging": S("bug", 19 + f, 12 + beat); S("lens", 17 + f, 10); hand(15, 15); break;
+    case "debugging": S("bug", 19 + f, 12 + beat); S("lens", 17 + f, 10); break;
     case "error": S("cross", 19, 5 + beat); S("term", 17, 11); R(21, 14, 4, 3, "r"); R(13, y + 1 + f, 1, 2, "b"); break;
     case "git_commit":
       S("branch", 18, 8); if (f > 1) R(25, 11, 2, 2, "y"); S("check", 19, 1); break;
