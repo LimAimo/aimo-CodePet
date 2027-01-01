@@ -5,6 +5,10 @@ function renderLiveStage(ctx, scale) {
   ctx.clearRect(0, 0, GRID_W * scale, GRID_H * scale);
   ctx.imageSmoothingEnabled = false;
 
+  if (state.art === "new") {
+    drawNewScene(ctx, state.actionId, state.cycleU, scale, rig.squashY);
+    return;
+  }
   const u = state.cycleU;
   const target = getActionPose(state.actionId, u);
   const t = state.transProgress;
@@ -49,6 +53,10 @@ function renderStaticScene(ctx, actionId, uRaw, scale) {
   ctx.clearRect(0, 0, GRID_W * scale, GRID_H * scale);
   ctx.imageSmoothingEnabled = false;
   const u = normU(uRaw);
+  if (state.art === "new") {
+    drawNewScene(ctx, actionId, u, scale);
+    return;
+  }
   const p = getActionPose(actionId, u);
   drawShadow(ctx, p.x + 5.5, GROUND_Y, p.shadowW, scale);
   drawAimoBody(ctx, p.x, p.y, scale, {

@@ -391,6 +391,13 @@ document.querySelectorAll(".speed-btn").forEach(btn => {
   });
 });
 
+document.querySelectorAll(".art-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.art = btn.dataset.art;
+    document.querySelectorAll(".art-btn").forEach(b => b.classList.toggle("active", b === btn));
+  });
+});
+
 document.querySelectorAll(".bg-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     state.bg = btn.dataset.bg;

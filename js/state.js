@@ -12,6 +12,7 @@ const state = {
   shiny: false,
   speed: 1,
   bg: "black",
+  art: "new",
   sound: false,
   workflowOn: false,
   workflowTimer: null,

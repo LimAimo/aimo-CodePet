@@ -7,7 +7,8 @@ function savePrefs() {
       color: state.shiny ? "shiny" : state.bodyColor,
       trans: state.transDurationMs,
       speed: state.speed,
-      bg: state.bg
+      bg: state.bg,
+      art: state.art
     }));
   } catch (_) {}
 }
@@ -25,10 +26,10 @@ function restorePrefs() {
       customColorInput.value = p.color;
       customColorInput.dispatchEvent(new Event("input"));
     }
-    [pick(".trans-btn", "ms", p.trans), pick(".speed-btn", "speed", p.speed), pick(".bg-btn", "bg", p.bg)]
+    [pick(".trans-btn", "ms", p.trans), pick(".speed-btn", "speed", p.speed), pick(".bg-btn", "bg", p.bg), pick(".art-btn", "art", p.art)]
       .forEach(el => el && el.click());
   }
-  document.querySelectorAll(".swatch, .trans-btn, .speed-btn, .bg-btn")
+  document.querySelectorAll(".swatch, .trans-btn, .speed-btn, .bg-btn, .art-btn")
     .forEach(el => el.addEventListener("click", savePrefs));
   customColorInput.addEventListener("input", savePrefs);
 }
