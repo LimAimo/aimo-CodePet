@@ -391,6 +391,7 @@ document.querySelectorAll(".speed-btn").forEach(btn => {
 document.querySelectorAll(".art-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     state.art = btn.dataset.art;
+    document.body.classList.toggle("art-old", state.art === "old");
     document.querySelectorAll(".art-btn").forEach(b => b.classList.toggle("active", b === btn));
   });
 });

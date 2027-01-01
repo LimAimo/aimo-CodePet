@@ -1032,7 +1032,7 @@ button {
 }
 
 /* 精简提示：隐藏对话气泡、帧号与过渡进度 */
-#speechBubble, #frameBadge, #transBar { display: none !important; }
+body:not(.art-old) :is(#speechBubble, #frameBadge, #transBar, .pet-hint) { display: none !important; }
 
 /* 防止横向滚动的连招栏把网格列撑宽 */
 .main-grid > * { min-width: 0; }
