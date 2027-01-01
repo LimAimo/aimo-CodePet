@@ -1,0 +1,1032 @@
+/* 缩略图卡片使用 button 以支持键盘操作；零优先级重置，不覆盖组件样式 */
+:where(button.ref-item, button.gallery-tile) {
+  appearance: none; border: 0; background: none; padding: 0;
+  font: inherit; color: inherit; cursor: pointer;
+}
+:where(.ref-label, .gallery-name, .gallery-sub) { display: block; }
+button.ref-item:focus-visible, button.gallery-tile:focus-visible {
+  outline: 2px solid var(--md-primary); outline-offset: 2px;
+}
+
+:root {
+  /* Material Design 3 Expressive Dark Tokens (Seed: #B8A9DC) */
+  --md-surface: #100f15;
+  --md-surface-dim: #0c0b10;
+  --md-surface-container-low: #17161e;
+  --md-surface-container: #1e1c26;
+  --md-surface-container-high: #272533;
+  --md-surface-container-highest: #322f40;
+
+  --md-primary: #d1c1f7;
+  --md-on-primary: #352759;
+  --md-primary-container: #4c3e72;
+  --md-on-primary-container: #ebe1ff;
+
+  --md-secondary: #ccc2dc;
+  --md-secondary-container: #464156;
+  --md-on-secondary-container: #e8def8;
+
+  --md-tertiary: #f1b7ce;
+  --md-tertiary-container: #633b4d;
+  --md-on-tertiary-container: #ffd8e7;
+
+  --md-on-surface: #ece9f4;
+  --md-on-surface-variant: #c4bfd4;
+  --md-outline: #8f89a1;
+  --md-outline-variant: #3f3b4f;
+
+  --md-green: #8ad69a;
+  --md-red: #f28b82;
+  --md-amber: #f5c37a;
+  --md-cyan: #7fd4eb;
+
+  /* MD3E Expressive Spring Timing */
+  --spring-spatial: cubic-bezier(0.2, 0.9, 0.3, 1.0);
+  --spring-bounce: cubic-bezier(0.22, 0.95, 0.36, 1.08);
+  --spring-fast: cubic-bezier(0.2, 0.85, 0.3, 1.0);
+  --spring-effects: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Shape Scale */
+  --shape-xl: 28px;
+  --shape-lg: 22px;
+  --shape-md: 16px;
+  --shape-sm: 12px;
+  --shape-full: 9999px;
+}
+
+/* 彻底消除浏览器默认蓝色焦点框与点击灰块 */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent !important;
+  outline: none !important;
+}
+
+button, input, select, textarea, a, canvas, div {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+button:focus, button:focus-visible, input:focus, input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+html, body {
+  background: var(--md-surface);
+  color: var(--md-on-surface);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, sans-serif;
+  line-height: 1.45;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+}
+
+button {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* =========================================================
+   MD3E 核心按钮与弹簧形变系统（绝不突然变死板方角）
+   常态：柔和圆角 -> 按压：丝滑弹簧微收 + 轻缩放 -> 释放回弹
+   ========================================================= */
+.m3-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    border-radius 260ms var(--spring-spatial),
+    transform 200ms var(--spring-fast),
+    background-color 200ms var(--spring-effects),
+    color 200ms var(--spring-effects);
+}
+
+.m3-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms var(--spring-effects);
+}
+
+.m3-btn:hover::after { opacity: 0.08; }
+.m3-btn:active::after { opacity: 0.14; }
+
+/* 柔和按压形变：从全圆角丝滑收成温润 16px，绝非突兀方角 */
+.m3-btn:active {
+  border-radius: 13px;
+  transform: scale(0.965);
+}
+
+.m3-btn.m3-filled {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font-weight: 600;
+}
+
+.m3-btn.m3-tonal {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+
+.m3-btn.active {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  border-radius: 16px;
+}
+
+.m3-btn.active:active {
+  border-radius: 12px;
+  transform: scale(0.965);
+}
+
+/* 小尺寸芯片按钮（连招、分类、调速等） */
+.m3-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 19px;
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  overflow: hidden;
+  transition:
+    border-radius 250ms var(--spring-spatial),
+    transform 180ms var(--spring-fast),
+    background-color 200ms var(--spring-effects),
+    color 200ms var(--spring-effects);
+}
+
+.m3-chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--spring-effects);
+}
+
+.m3-chip:hover::after { opacity: 0.08; }
+.m3-chip:active {
+  border-radius: 11px;
+  transform: scale(0.96);
+}
+
+.m3-chip.active {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  border-radius: 14px;
+}
+
+
+.m3-ico {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+.m3-ico-sm {
+  width: 15px;
+  height: 15px;
+}
+
+/* =========================================================
+   页面主体布局（桌面双栏 / 移动端精简沉浸单栏 + 悬浮底栏）
+   ========================================================= */
+.app {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 16px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+@media (max-width: 768px) {
+  .app {
+    padding: 12px 12px 98px; /* 给移动端底部悬浮工具栏留足呼吸空间 */
+    gap: 12px;
+  }
+}
+
+/* Top App Bar (MD3E Flexible Header) */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 4px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.brand-title {
+  font-size: clamp(20px, 4.5vw, 27px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.m3-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--shape-full);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+
+.m3-badge.green {
+  background: rgba(138, 214, 154, 0.16);
+  color: var(--md-green);
+}
+
+.brand-sub {
+  font-size: 12.5px;
+  color: var(--md-on-surface-variant);
+}
+
+.desktop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .desktop-actions {
+    display: none;
+  }
+}
+
+/* MD3E Connected Button Group (视图切换 - 移动端单行绝不折行) */
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.connected-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--shape-full);
+  background: var(--md-surface-container);
+}
+
+@media (max-width: 768px) {
+  .connected-group {
+    width: 100%;
+  }
+  .connected-group .seg-btn {
+    flex: 1;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .desktop-step-group {
+    display: none !important;
+  }
+}
+
+.seg-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--md-on-surface-variant);
+  white-space: nowrap;
+  transition:
+    border-radius 260ms var(--spring-spatial),
+    transform 180ms var(--spring-fast),
+    background-color 200ms var(--spring-effects),
+    color 200ms var(--spring-effects);
+}
+
+.seg-btn:active {
+  border-radius: 12px;
+  transform: scale(0.965);
+}
+
+.seg-btn.active {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-weight: 600;
+  border-radius: 15px;
+}
+
+/* Main Grid */
+.main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 920px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+.m3-card {
+  background: var(--md-surface-container-low);
+  border-radius: var(--shape-xl);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .m3-card {
+    padding: 14px;
+    border-radius: 24px;
+  }
+}
+
+/* Stage Viewport */
+.stage-viewport {
+  position: relative;
+  border-radius: var(--shape-lg);
+  background: #060609;
+  min-height: 292px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 46px 14px 16px;
+  user-select: none;
+}
+
+@media (max-width: 768px) {
+  .stage-viewport {
+    min-height: 264px;
+    padding: 46px 12px 14px;
+  }
+}
+
+.stage-viewport.bg-terminal {
+  background: #13131b;
+}
+
+.stage-viewport.bg-checker {
+  background-color: #161520;
+  background-image:
+    linear-gradient(45deg, #211f2e 25%, transparent 25%),
+    linear-gradient(-45deg, #211f2e 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #211f2e 75%),
+    linear-gradient(-45deg, transparent 75%, #211f2e 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+}
+
+.stage-top-bar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--shape-full);
+  background: rgba(30, 28, 38, 0.88);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--md-on-surface);
+  flex-shrink: 0;
+  backdrop-filter: blur(8px);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--md-primary);
+  box-shadow: 0 0 8px var(--md-primary);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.frame-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: var(--md-on-surface-variant);
+  background: rgba(30, 28, 38, 0.88);
+  padding: 5px 10px;
+  border-radius: var(--shape-full);
+  min-width: 0;
+  max-width: 58%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  backdrop-filter: blur(8px);
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.frame-badge.transitioning {
+  color: var(--md-on-primary-container);
+  background: rgba(76, 62, 114, 0.85);
+}
+
+.trans-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--md-primary), var(--md-cyan));
+  border-radius: 0 3px 3px 0;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.trans-bar.active {
+  opacity: 1;
+}
+
+.speech-bubble {
+  position: relative;
+  margin-bottom: 6px;
+  max-width: 92%;
+  padding: 8px 16px;
+  border-radius: 18px;
+  background: var(--md-surface-container);
+  font-size: 13px;
+  color: var(--md-on-surface);
+  text-align: center;
+  transition: transform 300ms var(--spring-spatial), opacity 200ms ease;
+}
+
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--md-surface-container);
+}
+
+#petCanvas {
+  width: 240px;
+  height: 200px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  cursor: pointer;
+}
+
+@media (max-width: 420px) {
+  #petCanvas {
+    width: 216px;
+    height: 180px;
+  }
+}
+
+.pet-hint {
+  font-size: 11.5px;
+  color: var(--md-on-surface-variant);
+  opacity: 0.78;
+  text-align: center;
+}
+
+/* 横向可滑动单行芯片条（移动端超级顺手！） */
+.h-scroll-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 1px;
+}
+
+.h-scroll-row::-webkit-scrollbar {
+  display: none;
+}
+
+.row-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--md-on-surface-variant);
+  flex-shrink: 0;
+}
+
+/* CLI Preview Bar */
+.cli-bar {
+  background: var(--md-surface-dim);
+  border-radius: 18px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+#miniCliCanvas {
+  width: 48px;
+  height: 40px;
+  image-rendering: pixelated;
+  flex-shrink: 0;
+}
+
+.cli-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cli-cmd {
+  color: var(--md-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cli-log {
+  color: var(--md-on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+}
+
+/* 动作卡片网格（MD3E 圆润卡片形变） */
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 540px) {
+  .action-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.action-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  min-height: 62px;
+  padding: 10px 13px;
+  border-radius: 20px;
+  background: var(--md-surface-container);
+  text-align: left;
+  overflow: hidden;
+  transition:
+    border-radius 260ms var(--spring-spatial),
+    transform 190ms var(--spring-fast),
+    background-color 200ms var(--spring-effects);
+}
+
+.action-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--md-on-surface);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--spring-effects);
+}
+
+.action-btn:hover::after { opacity: 0.06; }
+
+/* 按压时温润微收为 14px，弹性缩放，绝不生硬变直角 */
+.action-btn:active {
+  border-radius: 14px;
+  transform: scale(0.96);
+}
+
+.action-btn.active {
+  background: var(--md-primary-container);
+  border-radius: 16px;
+}
+
+.action-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.action-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--md-on-surface);
+}
+
+.action-btn.active .action-name {
+  color: var(--md-on-primary-container);
+}
+
+.action-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--shape-full);
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface-variant);
+}
+
+.action-btn.active .action-tag {
+  background: rgba(235, 225, 255, 0.16);
+  color: var(--md-on-primary-container);
+}
+
+.action-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: var(--md-on-surface-variant);
+  opacity: 0.85;
+}
+
+/* 外观与导出设置区 */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ctrl-box {
+  background: var(--md-surface-container);
+  border-radius: 20px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ctrl-box-full {
+  grid-column: 1 / -1;
+}
+
+.ctrl-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--md-on-surface-variant);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  border: 2.5px solid transparent;
+  transition:
+    border-radius 240ms var(--spring-spatial),
+    transform 180ms var(--spring-fast),
+    border-color 180ms ease;
+}
+
+.swatch:active {
+  border-radius: 10px;
+  transform: scale(0.9);
+}
+
+.swatch.active {
+  border-color: #ffffff;
+  border-radius: 10px;
+  transform: scale(1.06);
+}
+
+.swatch-rainbow {
+  background: conic-gradient(#ff7eb3, #ffd166, #8ad69a, #7fd4eb, #d1c1f7, #ff7eb3);
+}
+
+.color-picker-wrap {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--shape-full);
+  overflow: hidden;
+  background: var(--md-surface-container-highest);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--md-on-surface-variant);
+  cursor: pointer;
+}
+
+.color-picker-wrap input {
+  position: absolute;
+  inset: -6px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.export-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 480px) {
+  .export-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Reference 4-up & All 20 Gallery */
+.hidden {
+  display: none !important;
+}
+
+.ref-card {
+  background: #060609;
+  border-radius: var(--shape-xl);
+  padding: 26px 16px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.ref-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .ref-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ref-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 8px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.03);
+  cursor: pointer;
+  transition:
+    border-radius 240ms var(--spring-spatial),
+    transform 180ms var(--spring-fast),
+    background-color 180ms ease;
+}
+
+.ref-item:hover { background: rgba(255, 255, 255, 0.06); }
+.ref-item:active {
+  border-radius: 14px;
+  transform: scale(0.96);
+}
+
+.ref-item canvas {
+  width: 120px;
+  height: 100px;
+  image-rendering: pixelated;
+}
+
+.ref-label {
+  font-size: 14px;
+  color: var(--md-on-surface);
+  font-weight: 600;
+}
+
+.ref-caption {
+  font-size: 13px;
+  color: var(--md-on-surface-variant);
+  text-align: center;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 480px) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.gallery-tile {
+  background: var(--md-surface-container);
+  border-radius: 22px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition:
+    border-radius 250ms var(--spring-spatial),
+    transform 180ms var(--spring-fast),
+    background-color 200ms ease;
+}
+
+.gallery-tile:active {
+  border-radius: 14px;
+  transform: scale(0.95);
+}
+
+.gallery-tile.active {
+  background: var(--md-primary-container);
+  border-radius: 16px;
+}
+
+.gallery-tile canvas {
+  width: 108px;
+  height: 90px;
+  image-rendering: pixelated;
+}
+
+.gallery-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--md-on-surface);
+}
+
+.gallery-sub {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  color: var(--md-on-surface-variant);
+}
+
+/* =========================================================
+   移动端专属 MD3E 底部悬浮工具栏 (Horizontal Floating Toolbar)
+   ========================================================= */
+.mobile-dock {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-dock {
+    position: fixed;
+    left: 50%;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: var(--shape-full);
+    background: rgba(39, 37, 51, 0.92);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  }
+
+  .dock-btn {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 14px;
+    border-radius: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--md-on-surface);
+    background: transparent;
+    white-space: nowrap;
+    transition:
+      border-radius 240ms var(--spring-spatial),
+      transform 180ms var(--spring-fast),
+      background-color 180ms ease;
+  }
+
+  .dock-btn:active {
+    border-radius: 13px;
+    transform: scale(0.95);
+  }
+
+  .dock-btn.primary {
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+  }
+
+  .dock-btn.active {
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+    border-radius: 16px;
+  }
+}
+
+/* Snackbar (MD3E) */
+.toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(18px) scale(0.95);
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface);
+  padding: 10px 18px;
+  border-radius: var(--shape-full);
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms var(--spring-effects), transform 280ms var(--spring-spatial);
+  z-index: 120;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

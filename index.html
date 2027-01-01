@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Aimo 的像素编程小宠物 · MD3E 动作工坊</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-title">
+          <span>Aimo的小吉祥物</span>
+          <span class="m3-badge">20 动作</span>
+          <span class="m3-badge green">MD3E 无缝版</span>
+        </div>
+        <p class="brand-sub">整块离屏像素缓冲 · 全动作首尾无缝循环 · 跨状态弹簧衔接</p>
+      </div>
+      <div class="desktop-actions">
+        <button id="workflowBtn" class="m3-btn m3-filled" type="button"><svg class="m3-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 6.82v10.36c0 .79.87 1.27 1.54.84l8.14-5.18a1 1 0 0 0 0-1.69L9.54 5.98A.998.998 0 0 0 8 6.82z"/></svg><span>模拟开发流</span></button>
+        <button id="soundBtn" class="m3-btn m3-tonal" type="button"><svg class="m3-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg><span>音效：关</span></button>
+        <button id="petBtn" class="m3-btn m3-tonal" type="button"><svg class="m3-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.57 12 20l-7.5-7.43A5 5 0 1 1 12 6.01a5 5 0 1 1 7.5 6.56z"/></svg><span>摸摸头</span></button>
+      </div>
+    </header>
+
+    <nav class="nav-row" aria-label="视图切换">
+      <div class="connected-group" role="tablist">
+        <button class="seg-btn active" data-view="stage" type="button">交互舞台</button>
+        <button class="seg-btn" data-view="reference" type="button">原版四态</button>
+        <button class="seg-btn" data-view="gallery" type="button">全部动作</button>
+      </div>
+      <div class="connected-group desktop-step-group">
+        <button class="seg-btn" id="prevActionBtn" type="button"><svg class="m3-ico m3-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>上一个</span></button>
+        <button class="seg-btn" id="nextActionBtn" type="button"><span>下一个</span><svg class="m3-ico m3-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      </div>
+    </nav>
+
+    <!-- VIEW 1: INTERACTIVE STAGE -->
+    <section id="viewStage" class="main-grid">
+      <div class="m3-card">
+        <div id="stageViewport" class="stage-viewport">
+          <div class="stage-top-bar">
+            <div class="status-chip">
+              <span id="statusDot" class="status-dot"></span>
+              <span id="statusName">待机</span>
+            </div>
+            <div id="frameBadge" class="frame-badge">F1/8</div>
+          </div>
+
+          <div id="speechBubble" class="speech-bubble">准备就绪，今天打算写点什么？</div>
+          <canvas id="petCanvas" width="240" height="200" title="点击摸摸头"></canvas>
+          <div class="pet-hint">点一下小宠物摸摸头 · 任意切动作体验无缝衔接</div>
+          <div id="transBar" class="trans-bar"></div>
+        </div>
+
+        <!-- 单行横向顺滑连招条 -->
+        <div class="h-scroll-row">
+          <span class="row-title">连招</span>
+          <button class="m3-chip combo-btn" data-combo="file" type="button">读→写→改</button>
+          <button class="m3-chip combo-btn" data-combo="dev" type="button">思→编→测→完</button>
+          <button class="m3-chip combo-btn" data-combo="bug" type="button">抓虫→报错→修好</button>
+          <button class="m3-chip combo-btn" data-combo="ship" type="button">构建→Git→完成</button>
+        </div>
+
+        <!-- 底部迷你 CLI 实景条 -->
+        <div class="cli-bar">
+          <canvas id="miniCliCanvas" width="60" height="50"></canvas>
+          <div class="cli-text">
+            <div id="cliCmd" class="cli-cmd">&gt; aimo-pet --state idle</div>
+            <div id="cliLog" class="cli-log">[idle] 正在安静待机，随时准备响应你的指令</div>
+          </div>
+        </div>
+
+        <!-- 外观、过渡与导出设置 -->
+        <div class="settings-grid">
+          <div class="ctrl-box">
+            <div class="ctrl-label">
+              <span>宠物配色</span>
+              <span id="colorLabel">#B8A9DC</span>
+            </div>
+            <div class="swatches">
+              <button class="swatch active" data-color="#b8a9dc" style="background:#b8a9dc" title="原版薰衣草紫" type="button"></button>
+              <button class="swatch" data-color="#7ec8e3" style="background:#7ec8e3" title="终端青" type="button"></button>
+              <button class="swatch" data-color="#f2a6c2" style="background:#f2a6c2" title="樱花粉" type="button"></button>
+              <button class="swatch" data-color="#8cd49e" style="background:#8cd49e" title="抹茶绿" type="button"></button>
+              <button class="swatch" data-color="#f4b87e" style="background:#f4b87e" title="暖橘" type="button"></button>
+              <button class="swatch swatch-rainbow" data-color="shiny" title="闪光彩虹" type="button"></button>
+              <label class="color-picker-wrap" title="自定义颜色">
+                <svg class="m3-ico m3-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                <input id="customColorInput" type="color" value="#b8a9dc" />
+              </label>
+            </div>
+          </div>
+
+          <div class="ctrl-box">
+            <div class="ctrl-label">
+              <span>衔接过渡时长</span>
+              <span id="transLabel">420ms</span>
+            </div>
+            <div class="h-scroll-row">
+              <button class="m3-chip trans-btn" data-ms="260" type="button">轻快</button>
+              <button class="m3-chip trans-btn active" data-ms="420" type="button">标准</button>
+              <button class="m3-chip trans-btn" data-ms="900" type="button">慢放</button>
+            </div>
+          </div>
+
+          <div class="ctrl-box ctrl-box-full">
+            <div class="ctrl-label">
+              <span>节拍速度与舞台背景</span>
+              <span id="speedLabel">1.0x</span>
+            </div>
+            <div class="h-scroll-row">
+              <button class="m3-chip speed-btn" data-speed="0.5" type="button">0.5x</button>
+              <button class="m3-chip speed-btn active" data-speed="1" type="button">1x</button>
+              <button class="m3-chip speed-btn" data-speed="1.6" type="button">1.6x</button>
+              <button class="m3-chip bg-btn active" data-bg="black" type="button">纯黑</button>
+              <button class="m3-chip bg-btn" data-bg="terminal" type="button">终端</button>
+              <button class="m3-chip bg-btn" data-bg="checker" type="button">透明格</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="export-row">
+          <button id="exportFrameBtn" class="m3-btn m3-tonal" type="button"><svg class="m3-ico m3-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>导出当前帧 PNG</span></button>
+          <button id="exportSheetBtn" class="m3-btn m3-tonal" type="button"><svg class="m3-ico m3-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>导出 8 帧精灵图 PNG</span></button>
+        </div>
+      </div>
+
+      <!-- Right / Bottom: Action Selector -->
+      <div class="m3-card">
+        <div class="h-scroll-row" id="catTabs">
+          <button class="m3-chip cat-tab active" data-cat="all" type="button">全部 20</button>
+          <button class="m3-chip cat-tab" data-cat="core" type="button">原版核心</button>
+          <button class="m3-chip cat-tab" data-cat="file" type="button">文件操作</button>
+          <button class="m3-chip cat-tab" data-cat="dev" type="button">终端构建</button>
+          <button class="m3-chip cat-tab" data-cat="debug" type="button">调试 Git</button>
+          <button class="m3-chip cat-tab" data-cat="fun" type="button">互动日常</button>
+        </div>
+        <div id="actionGrid" class="action-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: REFERENCE 4-UP RECREATION -->
+    <section id="viewReference" class="hidden">
+      <div class="ref-card">
+        <div class="ref-grid" id="refGrid"></div>
+        <div class="ref-caption">Aimo设计的第一版像素吉祥物 · 点击任意形态进入互动舞台</div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ALL 20 GALLERY -->
+    <section id="viewGallery" class="hidden">
+      <div class="m3-card">
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 移动端底部 MD3E 悬浮工具栏（单手操作超顺手） -->
+  <div class="mobile-dock" role="toolbar" aria-label="快捷控制">
+    <button id="mobPrevBtn" class="dock-btn" type="button" aria-label="上一个"><svg class="m3-ico m3-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button id="mobWorkflowBtn" class="dock-btn primary" type="button"><svg class="m3-ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 6.82v10.36c0 .79.87 1.27 1.54.84l8.14-5.18a1 1 0 0 0 0-1.69L9.54 5.98A.998.998 0 0 0 8 6.82z"/></svg><span>演播</span></button>
+    <button id="mobPetBtn" class="dock-btn" type="button"><svg class="m3-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.57 12 20l-7.5-7.43A5 5 0 1 1 12 6.01a5 5 0 1 1 7.5 6.56z"/></svg><span>摸头</span></button>
+    <button id="mobSoundBtn" class="dock-btn" type="button" aria-label="音效"><svg class="m3-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg></button>
+    <button id="mobNextBtn" class="dock-btn" type="button" aria-label="下一个"><svg class="m3-ico m3-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/actions.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/sprite.js"></script>
+  <script src="js/poses.js"></script>
+  <script src="js/props.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/prefs.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
