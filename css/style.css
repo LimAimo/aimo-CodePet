@@ -1033,3 +1033,11 @@ button {
 
 /* 精简提示：隐藏对话气泡、帧号与过渡进度 */
 #speechBubble, #frameBadge, #transBar { display: none !important; }
+
+/* 防止横向滚动的连招栏把网格列撑宽 */
+.main-grid > * { min-width: 0; }
+@media (max-width: 540px) {
+  .settings-grid { grid-template-columns: minmax(0, 1fr); }
+  .settings-grid > * { min-width: 0; }
+  .settings-grid * { flex-wrap: wrap; }
+}
