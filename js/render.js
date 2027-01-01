@@ -6,7 +6,7 @@ function renderLiveStage(ctx, scale) {
   ctx.imageSmoothingEnabled = false;
 
   if (state.art === "new") {
-    drawNewScene(ctx, state.actionId, state.cycleU, scale, rig.squashY);
+    drawNewScene(ctx, state.actionId, state.cycleU, scale, true);
     return;
   }
   const u = state.cycleU;
