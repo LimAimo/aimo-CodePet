@@ -1030,3 +1030,6 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* 精简提示：隐藏对话气泡、帧号与过渡进度 */
+#speechBubble, #frameBadge, #transBar { display: none !important; }

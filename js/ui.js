@@ -223,7 +223,6 @@ function stopAllAuto() {
 function toggleWorkflow() {
   if (state.workflowOn) {
     stopAllAuto();
-    showToast("已停止自动开发流");
     return;
   }
   stopAllAuto();
@@ -232,7 +231,6 @@ function toggleWorkflow() {
   let idx = 0;
   if (state.view !== "stage") switchView("stage");
   setAction(WORKFLOW_SEQUENCE[0]);
-  showToast("开始无缝演播完整开发流");
   state.workflowTimer = setInterval(() => {
     idx = (idx + 1) % WORKFLOW_SEQUENCE.length;
     setAction(WORKFLOW_SEQUENCE[idx]);
@@ -274,7 +272,6 @@ function triggerPetInteraction() {
   stopAllAuto();
   if (state.view !== "stage") switchView("stage");
   setAction("pet");
-  showToast("摸摸头，Aimo 小吉祥物很开心");
 }
 
 function stepAction(delta) {

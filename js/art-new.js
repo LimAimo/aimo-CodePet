@@ -3,7 +3,7 @@ const PAL = { k: "#4a4466", w: "#eeeaf8", g: "#8f8aa6", G: "#7fd99a", r: "#f0706
   y: "#ffd86b", b: "#6fc8ee", n: "#c4925c", p: "#f48fb1", s: "#f3c7a6" };
 
 const ART = {
-  laptop: [".........gg", "........gbg", "........gbg", ".......gbg.", ".......gbg.", "......ggg..", "wwwwwwwww..", "ggggggggg.."],
+  laptop: ["....ggggggg", "....gkkkkkg", "....gkGGkkg", "....gkbbbkg", "....gkkkkkg", "....ggggggg", "......ggg..", "wwwwwwwwwww"],
   book: [".wwww..wwww.", "wkkkww.wkkkw", "wwwwww.wwwww", "wkkkww.wkkkw", "wwwwwwwwwwww", "nnnnnnnnnnnn"],
   paper: ["wwwwww..", "wwwwwww.", "wwwwwwww", "wwwwwwww", "wwwwwwww", "wwwwwwww", "wwwwwwww", "wwwwwwww", "wwwwwwww"],
   pencil: ["...pp", "..ypp", ".yyy.", "syy..", "ks..."],
@@ -16,7 +16,7 @@ const ART = {
   hat: ["...yy...", ".yyyyyy.", ".yyyyyy.", "yyyyyyyy"],
   brick: ["rrrrr", "rrrrr"],
   bug: ["k.....k", ".k...k.", "..rrr..", "krrkrrk", ".rrkrr.", "krrkrrk", "..rrr.."],
-  branch: ["ww.......", "ww.......", "g........", "g....GG..", "gggggGG..", "g........", "g........", "ww.......", "ww......."],
+  branch: [".ww......", "wwww..GG.", ".ww..GGGG", ".g....GG.", ".g...g...", ".gggg....", ".g.......", ".ww......", "wwww.....", ".ww......"],
   check: ["........GG", ".......GG.", "......GG..", "GG...GG...", ".GG.GG....", "..GGG.....", "...G......"],
   cross: ["rr...rr", ".rr.rr.", "..rrr..", ".rr.rr.", "rr...rr"],
   q: [".yyy.", "y...y", "...y.", "..y..", ".....", "..y.."],
@@ -80,7 +80,7 @@ function drawNewScene(ctx, id, u, scale, squash = 1) {
       S("box", 18, [4, 8, 12, 12][f]); R(16, 20, 14, 1, "k"); R(16, 20, [3, 7, 11, 14][f], 1, "G"); break;
     case "building":
       S("hat", 5, y - 3);
-      [[18, 17], [24, 17], [21, 15], [18, 13], [24, 13], [21, 11]].slice(0, 3 + f).forEach(([a, b]) => S("brick", a, b)); break;
+      [[18, 17], [24, 17], [21, 14], [27, 14], [18, 11], [24, 11]].slice(0, 3 + f).forEach(([a, b]) => S("brick", a, b)); break;
     case "testing":
       S("paper", 19, 9);
       for (let i = 0; i < 3; i++) { R(20, 11 + i * 2, 1, 1, i < f ? "G" : "g"); R(22, 11 + i * 2, 4, 1, "k"); }
